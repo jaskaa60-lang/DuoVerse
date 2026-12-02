@@ -128,9 +128,9 @@ function applyLanguage(){
 }
 document.body.classList.toggle('black-bg',blackBackground);
 
+const chessGlyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 let chessGame=new Chess(),chessSelected=null,chessFlipped=false;
 applyLanguage();
-const chessGlyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 function newChess(){chessGame=new Chess();chessSelected=null;chessFlipped=false;renderChess()}
 function flipChess(){chessFlipped=!chessFlipped;renderChess()}
 function undoChess(){chessGame.undo();chessSelected=null;renderChess()}
