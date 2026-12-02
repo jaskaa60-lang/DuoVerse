@@ -174,14 +174,80 @@ function tapChess(sq){
 
 
 const botState={checkers:{on:false,level:'medium'},chess:{on:false,level:'medium'},ttt:{on:false,level:'medium'},battleship:{on:false,level:'medium'}};
-function toggleBot(g){botState[g].on=!botState[g].on;const b=document.querySelector('#'+g+' .bot-panel>button');b.textContent='🤖 Бот: '+(botState[g].on?'вкл.':'выкл.');$(g+'Difficulty').classList.toggle('hidden',!botState[g].on);if(g==='ttt'&&botState[g].on&&tttTurn==='⭕'&&!tttDone)setTimeout(botTttMove,250);if(g==='chess'&&botState[g].on&&chessGame.turn()==='b')setTimeout(botChessMove,250);if(g==='battleship'&&botState[g].on&&battlePlayer===1&&!battleOver)setTimeout(botBattleMove,250);if(g==='checkers'&&botState[g].on&&turn==='r')setTimeout(botCheckersMove,250)}
-function setBotDifficulty(g,l){botState[g].level=l;document.querySelectorAll('#'+g+'Difficulty button').forEach(b=>b.classList.toggle('active',b.textContent===(l==='easy'?'Лёгкая':l==='medium'?'Средняя':'Сложная')))}
-
+function toggleBot(g){
+ botState[g].on=!botState[g].on;
+ const b=document.querySelector('#'+g+' .bot-panel>button');
+ if(b)b.textContent='🤖 Бот: '+(botState[g].on?'вкл.':'выкл.');
+ const panel=$(g+'Difficulty');if(panel)panel.classList.toggle('hidden',!botState[g].on);
+ if(!botState[g].on)return;
+ if(g==='ttt'&&tttTurn==='⭕'&&!tttDone)setTimeout(botTttMove,350);
+ if(g==='chess'&&chessGame.turn()==='b'&&!chessGame.game_over())setTimeout(botChessMove,350);
+ if(g==='battleship'&&battlePlayer===1&&!battleOver)setTimeout(botBattleMove,350);
+ if(g==='checkers'&&turn==='r')setTimeout(botCheckersMove,350);
+}
+function setBotDifficulty(g,l){
+ botState[g].level=l;
+ document.querySelectorAll('#'+g+'Difficulty button').forEach(b=>b.classList.toggle('active',b.textContent===(l==='easy'?'Лёгкая':l==='medium'?'Средняя':'Сложная')));
+}
+function botChessMove(){
+ if(!botState.chess.on||chessGame.turn()!=='b'||chessGame.game_over())return;
+ const moves=chessGame.moves({verbose:true});if(!moves.length)return;
+ let move;
+ if(botState.chess.level==='easy')move=moves[Math.floor(Math.random()*moves.length)];
+ else{
+  const value={p:1,n:3,b:3,r:5,q:9,k:20};
+  const scored=moves.map(m=>({m,score:(m.captured?(value[m.captured]||0)*10:0)+(m.promotion?8:0)+(m.san&&m.san.includes('+')?2:0)+Math.random()*(botState.chess.level==='hard'?0.15:3)})).sort((a,b)=>b.score-a.score);
+  move=scored[0].m;
+ }
+ chessGame.move({from:move.from,to:move.to,promotion:'q'});chessSelected=null;renderChess();
+}
+function botCheckersMove(){
+ if(!botState.checkers.on||turn!=='r')return;
+ let options=allCapturePaths('r');
+ if(!options.length){
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]?.p==='r')for(const path of quietPaths(r,c,board[r][c]))options.push({from:{r,c},path});
+ }
+ if(!options.length){$('checkStatus').textContent='Синие победили!';return}
+ let chosen;
+ if(botState.checkers.level==='easy')chosen=options[Math.floor(Math.random()*options.length)];
+ else{
+  options.sort((a,b)=>b.path.length-a.path.length);
+  const best=options.filter(x=>x.path.length===options[0].path.length);
+  chosen=best[Math.floor(Math.random()*(botState.checkers.level==='hard'?1:best.length))];
+ }
+ let r=chosen.from.r,c=chosen.from.c;
+ for(const step of chosen.path){
+  const q=board[r][c];board[r][c]=null;if(step.cap)board[step.cap.r][step.cap.c]=null;
+  if((q.p==='b'&&step.r===0)||(q.p==='r'&&step.r===7))q.k=true;
+  board[step.r][step.c]=q;r=step.r;c=step.c;
+ }
+ finishTurn();renderBoard();
+}
 // Крестики-нолики
 let tttCells=Array(9).fill(''),tttTurn='❌',tttDone=false;
 function resetTtt(){tttCells=Array(9).fill('');tttTurn='❌';tttDone=false;$('tttStatus').textContent='Ход ❌';renderTtt()}
 function renderTtt(){const el=$('tttBoard');if(!el)return;el.innerHTML='';tttCells.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.style.cssText='aspect-ratio:1;font-size:clamp(34px,10vw,58px);font-weight:900;background:#ffffff18;color:white;border:2px solid #ffffff55;border-radius:14px;padding:0';b.disabled=!!v||tttDone;b.onclick=()=>playTtt(i);el.appendChild(b)})}
-function playTtt(i){if(tttDone||tttCells[i]||(botState.ttt.on&&tttTurn==='⭕'))return;tttCells[i]=tttTurn;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(wins.some(line=>line.every(n=>tttCells[n]===tttTurn))){tttDone=true;$('tttStatus').textContent=tttTurn+' победили! 🎉'}else if(tttCells.every(Boolean)){tttDone=true;$('tttStatus').textContent='Ничья!'}else{tttTurn=tttTurn==='❌'?'⭕':'❌';$('tttStatus').textContent='Ход '+tttTurn}renderTtt()}
+const tttWins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function finishTttMove(){
+ if(tttWins.some(line=>line.every(n=>tttCells[n]===tttTurn))){tttDone=true;$('tttStatus').textContent=tttTurn+' победили! 🎉'}
+ else if(tttCells.every(Boolean)){tttDone=true;$('tttStatus').textContent='Ничья!'}
+ else{tttTurn=tttTurn==='❌'?'⭕':'❌';$('tttStatus').textContent='Ход '+tttTurn}
+ renderTtt();
+ if(!tttDone&&botState.ttt.on&&tttTurn==='⭕')setTimeout(botTttMove,350);
+}
+function playTtt(i){if(tttDone||tttCells[i]||(botState.ttt.on&&tttTurn==='⭕'))return;tttCells[i]=tttTurn;finishTttMove()}
+function botTttMove(){
+ if(!botState.ttt.on||tttDone||tttTurn!=='⭕')return;
+ const empty=tttCells.map((v,i)=>v? -1:i).filter(i=>i>=0);
+ if(!empty.length)return;
+ let pick;
+ const winAt=(mark)=>{for(const line of tttWins){const vals=line.map(i=>tttCells[i]);if(vals.filter(v=>v===mark).length===2&&vals.includes(''))return line[vals.indexOf('')]}return -1};
+ if(botState.ttt.level!=='easy')pick=winAt('⭕');
+ if(pick<0&&botState.ttt.level==='hard')pick=winAt('❌');
+ if(pick<0&&botState.ttt.level!=='easy'&&tttCells[4]==='')pick=4;
+ if(pick<0)pick=empty[Math.floor(Math.random()*empty.length)];
+ tttCells[pick]='⭕';finishTttMove();
+}
 resetTtt();
 
 // Морской бой: два игрока, случайно расставленные флоты
@@ -189,7 +255,32 @@ let battleShips=[],battleShots=[],battlePlayer=0,battleOver=false;
 function placeFleet(){const grid=Array.from({length:10},()=>Array(10).fill(false));for(const len of [4,3,3,2,2,2,1,1,1,1]){let placed=false,tries=0;while(!placed&&tries++<2500){const h=Math.random()<.5,r=Math.floor(Math.random()*10),c=Math.floor(Math.random()*10),cells=Array.from({length:len},(_,k)=>[r+(h?0:k),c+(h?k:0)]);if(cells.some(([y,x])=>y>=10||x>=10))continue;let ok=cells.every(([y,x])=>{for(let yy=Math.max(0,y-1);yy<=Math.min(9,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(9,x+1);xx++)if(grid[yy][xx])return false;return true});if(ok){cells.forEach(([y,x])=>grid[y][x]=true);placed=true}}}return grid.flat().map((v,i)=>v?i:-1).filter(i=>i>=0)}
 function resetBattle(){battleShips=[placeFleet(),placeFleet()];battleShots=[new Set(),new Set()];battlePlayer=0;battleOver=false;$('battleStatus').textContent='Игрок 1: выбирай клетку!';renderBattle()}
 function renderBattle(){const el=$('battleBoard');if(!el)return;el.innerHTML='';for(let i=0;i<100;i++){const b=document.createElement('button');b.style.cssText='aspect-ratio:1;min-width:0;padding:0;border-radius:5px;font-size:clamp(11px,3vw,18px);background:#2563a5;color:white;border:1px solid #ffffff55';if(battleShots[battlePlayer].has(i)){b.textContent=battleShips[1-battlePlayer].includes(i)?'🔥':'·';b.style.background=b.textContent==='🔥'?'#b91c1c':'#64748b'}b.disabled=battleOver||battleShots[battlePlayer].has(i);b.onclick=()=>battleFire(i);el.appendChild(b)}}
-function battleFire(i){if(battleOver||battleShots[battlePlayer].has(i)||(botState.battleship.on&&battlePlayer===1))return;const shooter=battlePlayer,target=1-shooter,hit=battleShips[target].includes(i);battleShots[shooter].add(i);const hitCount=battleShips[target].filter(x=>battleShots[shooter].has(x)).length;if(hitCount===battleShips[target].length){battleOver=true;$('battleStatus').textContent='Игрок '+(shooter+1)+' победил! 🚢🎉'}else if(hit){$('battleStatus').textContent='Попадание! Игрок '+(shooter+1)+' стреляет ещё раз.'}else{battlePlayer=target;$('battleStatus').textContent='Мимо! Теперь ход игрока '+(battlePlayer+1)}renderBattle()}
+function battleFire(i){
+ if(battleOver||battleShots[battlePlayer].has(i)||(botState.battleship.on&&battlePlayer===1))return;
+ const shooter=battlePlayer,target=1-shooter,hit=battleShips[target].includes(i);battleShots[shooter].add(i);
+ const hitCount=battleShips[target].filter(x=>battleShots[shooter].has(x)).length;
+ if(hitCount===battleShips[target].length){battleOver=true;$('battleStatus').textContent='Игрок '+(shooter===0?'1':'2')+' победил! 🚢🎉'}
+ else if(hit){$('battleStatus').textContent='Попадание! '+(shooter===0?'Игрок 1':'Бот')+' стреляет ещё раз.'}
+ else{battlePlayer=target;$('battleStatus').textContent='Мимо! '+(battlePlayer===1?'Ход бота':'Твой ход')}
+ renderBattle();if(!battleOver&&botState.battleship.on&&battlePlayer===1)setTimeout(botBattleMove,400);
+}
+function botBattleMove(){
+ if(!botState.battleship.on||battlePlayer!==1||battleOver)return;
+ const available=[];for(let i=0;i<100;i++)if(!battleShots[1].has(i))available.push(i);
+ if(!available.length)return;
+ let pick;
+ if(botState.battleship.level==='hard'){
+  const near=[];for(const hit of battleShots[1])if(battleShips[0].includes(hit)){const r=Math.floor(hit/10),c=hit%10;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc,idx=rr*10+cc;if(rr>=0&&rr<10&&cc>=0&&cc<10&&available.includes(idx))near.push(idx)}}
+  if(near.length)pick=near[Math.floor(Math.random()*near.length)];
+ }
+ if(pick===undefined)pick=available[Math.floor(Math.random()*available.length)];
+ const hit=battleShips[0].includes(pick);battleShots[1].add(pick);
+ const hitCount=battleShips[0].filter(x=>battleShots[1].has(x)).length;
+ if(hitCount===battleShips[0].length){battleOver=true;$('battleStatus').textContent='Бот победил! 🚢'}
+ else if(hit){$('battleStatus').textContent='Бот попал! Он стреляет ещё раз.'}
+ else{battlePlayer=0;$('battleStatus').textContent='Бот промахнулся. Твой ход!'}
+ renderBattle();if(!battleOver&&battlePlayer===1)setTimeout(botBattleMove,400);
+}
 resetBattle();
 
 // Тетрис
