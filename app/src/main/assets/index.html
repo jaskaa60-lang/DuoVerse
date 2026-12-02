@@ -36,6 +36,7 @@ body.loading .app{visibility:hidden}
 <script src="chess.min.js"></script>
 <script>
 document.getElementById('loadingBar').addEventListener('animationend',e=>{if(e.animationName==='loadingFill'){document.getElementById('splash').classList.add('done');document.body.classList.remove('loading')}});
+setTimeout(()=>{document.getElementById('splash').classList.add('done');document.body.classList.remove('loading')},3800);
 function home(){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$('home').classList.remove('hidden')}
 function showGame(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');if(id==='checkers')renderBoard();if(id==='chess')renderChess();if(id==='ping')draw();if(id==='ttt')renderTtt();if(id==='battleship')renderBattle();if(id==='tetris')drawTetris();if(id==='settings')syncSettings()}
 const $=id=>document.getElementById(id);
@@ -193,7 +194,7 @@ function tetNewPiece(){const id=Math.floor(Math.random()*tetShapes.length),shape
 function resetTetris(){clearInterval(tetTimer);tetGrid=Array.from({length:TH},()=>Array(TW).fill(-1));tetPiece=tetNewPiece();tetScore=0;tetRunning=false;tetOver=false;$('tetrisScore').textContent='0';$('tetrisStart').textContent='▶ Старт';drawTetris()}
 function tetCell(x,y,color){tx.fillStyle=color;tx.fillRect(x*TS+1,y*TS+1,TS-2,TS-2);tx.strokeStyle='#ffffff55';tx.strokeRect(x*TS+1,y*TS+1,TS-2,TS-2)}
 function drawTetris(){tx.clearRect(0,0,tc.width,tc.height);tx.fillStyle='#080d25';tx.fillRect(0,0,tc.width,tc.height);for(let y=0;y<TH;y++)for(let x=0;x<TW;x++)if(tetGrid[y][x]>=0)tetCell(x,y,tetColors[tetGrid[y][x]]);if(tetPiece)tetPiece.shape.forEach((row,dy)=>row.forEach((v,dx)=>{if(v)tetCell(tetPiece.x+dx,tetPiece.y+dy,tetColors[tetPiece.id])}))}
-function tetCollide(p,dx=0,dy=0,shape=p.shape){return shape.some((row,y)=>row.some((v,x)=>v&&(p.x+x+dx<0||p.x+x+dx>=TW||p.y+y+dy>=TH||(p.y+y+dy>=0&&tetGrid[p.y+y+dy][p.x+x+dx]>=0)))}
+function tetCollide(p,dx=0,dy=0,shape=p.shape){return shape.some((row,y)=>row.some((v,x)=>v&&(p.x+x+dx<0||p.x+x+dx>=TW||p.y+y+dy>=TH||(p.y+y+dy>=0&&tetGrid[p.y+y+dy][p.x+x+dx]>=0))))}
 function tetLock(){tetPiece.shape.forEach((row,y)=>row.forEach((v,x)=>{if(v&&tetPiece.y+y>=0)tetGrid[tetPiece.y+y][tetPiece.x+x]=tetPiece.id}));const kept=tetGrid.filter(row=>row.some(v=>v<0)),cleared=TH-kept.length;if(cleared){tetGrid=Array.from({length:cleared},()=>Array(TW).fill(-1)).concat(kept);tetScore+=cleared*100;$('tetrisScore').textContent=tetScore}tetPiece=tetNewPiece();if(tetCollide(tetPiece)){tetOver=true;tetRunning=false;clearInterval(tetTimer);$('tetrisStart').textContent='↻ Заново'}}
 function tetStep(){if(!tetRunning)return;if(!tetCollide(tetPiece,0,1))tetPiece.y++;else tetLock();drawTetris()}
 function toggleTetris(){if(tetOver){resetTetris();tetRunning=true}else tetRunning=!tetRunning;clearInterval(tetTimer);if(tetRunning){tetTimer=setInterval(tetStep,550);$('tetrisStart').textContent='Ⅱ Пауза'}else $('tetrisStart').textContent='▶ Старт'}
