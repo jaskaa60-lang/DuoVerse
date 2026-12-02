@@ -102,15 +102,15 @@ function applyLanguage(){
  document.querySelectorAll('.menu .tile').forEach((el,i)=>{const key=['checkers','ping','chess'][i];const icon=el.querySelector('span');el.innerHTML='';el.appendChild(icon);el.append(document.createTextNode(translations[appLanguage][key])});
  const checkTitle=document.querySelector('#checkers h2'),chessTitle=document.querySelector('#chess h2'),pingTitle=document.querySelector('#ping h2');
  if(checkTitle)checkTitle.textContent=translations[appLanguage].checkers;if(chessTitle)chessTitle.textContent=translations[appLanguage].chess;if(pingTitle)pingTitle.textContent=translations[appLanguage].ping;
- const chessButtons=document.querySelectorAll('#chess .top button,#chess .actions button');
- if(chessButtons.length>=4){chessButtons[0].textContent='← '+translations[appLanguage].menu;chessButtons[1].textContent=appLanguage==='ru'?'Шахматы':'Chess';chessButtons[2].textContent='↻ '+translations[appLanguage].restart;chessButtons[3].textContent='↶ '+translations[appLanguage].undo;chessButtons[4].textContent='⇅ '+translations[appLanguage].flip}
+ const chessTopButtons=document.querySelectorAll('#chess .top button'),chessActionButtons=document.querySelectorAll('#chess .actions button');
+ if(chessTopButtons.length>=2){chessTopButtons[0].textContent='← '+translations[appLanguage].menu;chessTopButtons[1].textContent='↻ '+translations[appLanguage].restart}
+ if(chessActionButtons.length>=2){chessActionButtons[0].textContent='↶ '+translations[appLanguage].undo;chessActionButtons[1].textContent='⇅ '+translations[appLanguage].flip}
  if($('chess'))renderChess();
 }
 document.body.classList.toggle('black-bg',blackBackground);
 
-applyLanguage();
-
 let chessGame=new Chess(),chessSelected=null,chessFlipped=false;
+applyLanguage();
 const chessGlyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 function newChess(){chessGame=new Chess();chessSelected=null;chessFlipped=false;renderChess()}
 function flipChess(){chessFlipped=!chessFlipped;renderChess()}
