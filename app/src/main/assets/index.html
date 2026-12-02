@@ -99,7 +99,7 @@ function syncSettings(){$('languageSelect').value=appLanguage;$('blackToggle').c
 function applyLanguage(){
  document.documentElement.lang=appLanguage;
  document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.getAttribute('data-i18n');if(translations[appLanguage][key])el.textContent=translations[appLanguage][key]});
- document.querySelectorAll('.menu .tile').forEach((el,i)=>{const key=['checkers','ping','chess'][i];const icon=el.querySelector('span');el.innerHTML='';el.appendChild(icon);el.append(document.createTextNode(translations[appLanguage][key])});
+ document.querySelectorAll('.menu .tile').forEach((el,i)=>{const key=['checkers','ping','chess'][i];const icon=el.querySelector('span');el.innerHTML='';el.appendChild(icon);el.append(document.createTextNode(translations[appLanguage][key]));});
  const checkTitle=document.querySelector('#checkers h2'),chessTitle=document.querySelector('#chess h2'),pingTitle=document.querySelector('#ping h2');
  if(checkTitle)checkTitle.textContent=translations[appLanguage].checkers;if(chessTitle)chessTitle.textContent=translations[appLanguage].chess;if(pingTitle)pingTitle.textContent=translations[appLanguage].ping;
  const chessTopButtons=document.querySelectorAll('#chess .top button'),chessActionButtons=document.querySelectorAll('#chess .actions button');
