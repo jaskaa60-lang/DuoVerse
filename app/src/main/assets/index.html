@@ -176,7 +176,8 @@ function tapChess(sq){
 const botState={checkers:{on:false,level:'medium'},chess:{on:false,level:'medium'},ttt:{on:false,level:'medium'},battleship:{on:false,level:'medium'}};
 function toggleBot(g){botState[g].on=!botState[g].on;const b=document.querySelector('#'+g+' .bot-panel>button');b.textContent='🤖 Бот: '+(botState[g].on?'вкл.':'выкл.');$(g+'Difficulty').classList.toggle('hidden',!botState[g].on);if(g==='ttt'&&botState[g].on&&tttTurn==='⭕'&&!tttDone)setTimeout(botTttMove,250);if(g==='chess'&&botState[g].on&&chessGame.turn()==='b')setTimeout(botChessMove,250);if(g==='battleship'&&botState[g].on&&battlePlayer===1&&!battleOver)setTimeout(botBattleMove,250);if(g==='checkers'&&botState[g].on&&turn==='r')setTimeout(botCheckersMove,250)}
 function setBotDifficulty(g,l){botState[g].level=l;document.querySelectorAll('#'+g+'Difficulty button').forEach(b=>b.classList.toggle('active',b.textContent===(l==='easy'?'Лёгкая':l==='medium'?'Средняя':'Сложная')))}
-\n// Крестики-нолики
+
+// Крестики-нолики
 let tttCells=Array(9).fill(''),tttTurn='❌',tttDone=false;
 function resetTtt(){tttCells=Array(9).fill('');tttTurn='❌';tttDone=false;$('tttStatus').textContent='Ход ❌';renderTtt()}
 function renderTtt(){const el=$('tttBoard');if(!el)return;el.innerHTML='';tttCells.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.style.cssText='aspect-ratio:1;font-size:clamp(34px,10vw,58px);font-weight:900;background:#ffffff18;color:white;border:2px solid #ffffff55;border-radius:14px;padding:0';b.disabled=!!v||tttDone;b.onclick=()=>playTtt(i);el.appendChild(b)})}
