@@ -175,7 +175,7 @@ let dDeck=[],dHands=[[],[]],dTrump='',dTable=[],dAtt=0,dDef=1,dPhase='attack',dS
 function dShuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function dSort(h){h.sort((a,b)=>a.v-b.v||dSuits.indexOf(a.s)-dSuits.indexOf(b.s))}
 function dCard(c){return c.r+c.s}
-function dBeats(a,b){return (a.s===b.s&&a.v>b.v)||(b.s===dTrump&&a.s!==dTrump)}
+function dBeats(a,b){return (a.s===b.s&&a.v>b.v)||(a.s===dTrump&&b.s!==dTrump)}
 function newDurak(){dDeck=dShuffle(dSuits.flatMap(s=>dRanks.map((r,i)=>({s,r,v:i}))));dHands=[[],[]];for(let n=0;n<6;n++){dHands[0].push(dDeck.pop());dHands[1].push(dDeck.pop())}dTrump=dDeck.length?dDeck[dDeck.length-1].s:'';dSort(dHands[0]);dSort(dHands[1]);dTable=[];dAtt=0;dDef=1;dPhase='attack';dSelected=-1;dOver=false;renderDurak()}
 function dRefill(first,second){for(const p of [first,second])while(dHands[p].length<6&&dDeck.length)dHands[p].push(dDeck.pop());dHands.forEach(dSort)}
 function dFinish(){if(dDeck.length===0&&(dHands[0].length===0||dHands[1].length===0)){dOver=true;$('durakStatus').textContent=dHands[0].length===0&&dHands[1].length===0?'Ничья!':(dHands[0].length===0?'Игрок 1':'Игрок 2')+' победил! Другой — дурак.';return true}return false}
