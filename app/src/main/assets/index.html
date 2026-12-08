@@ -37,6 +37,40 @@ body.loading .app{visibility:hidden}
 .connect-cell{aspect-ratio:1;border-radius:50%;padding:0;background:#0b1534;border:2px solid #ffffff35;min-width:0}
 .connect-cell.p1{background:#60a5fa;box-shadow:inset 0 3px 8px #fff8}
 .connect-cell.p2{background:#fb7185;box-shadow:inset 0 3px 8px #fff8}
+
+/* DuoVerse dark arcade redesign */
+body{background:#000!important;color:#f7f7f7;padding:14px 12px 28px;background-attachment:initial}
+body.black-bg{background:#000!important}
+.app{width:min(620px,100%);text-align:left}
+.brand-row{justify-content:flex-start;min-height:66px;padding:0 4px}
+.brand-row h1{font-size:clamp(27px,6vw,34px);margin:0;text-shadow:none;letter-spacing:-.5px}
+.settings-button{right:4px;width:46px;height:46px;border-radius:50%;background:#191919;border:1px solid #303030;box-shadow:none}
+.sub{display:none}
+.panel{background:transparent;border:0;border-radius:0;padding:8px 0;box-shadow:none;backdrop-filter:none}
+#home h2,#games .top h2,#botMenu .top h2,#settings .top h2{font-size:28px;margin:14px 6px 22px;font-weight:850}
+.menu{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{min-height:108px;justify-content:flex-start;text-align:left;gap:16px;padding:16px 18px;border:1px solid #202020;border-radius:24px;background:#171717;color:#f7f7f7;font-size:22px;font-weight:800;box-shadow:none;transition:background .15s,transform .15s}
+.tile:hover{background:#202020;box-shadow:none;transform:translateY(-1px)}
+.tile span{display:block;font-size:42px;line-height:1;margin:0;filter:none;flex:0 0 78px;text-align:center}
+.tile span+span{font-size:21px;line-height:1.25;flex:1;text-align:left}
+.top{margin:4px 4px 18px}
+.top h2{font-size:22px}
+.secondary{background:#202020;color:#fff;border:1px solid #343434}
+button{color:#111;background:#55bd68}
+#games .menu .tile,#botMenu .menu .tile{min-height:104px}
+#settings .top{margin-bottom:20px}
+#settings>div:last-child{max-width:none!important;margin:12px 6px!important;gap:22px!important}
+#settings select{background:#191919;color:#fff;border:1px solid #333}
+#settings label{color:#fff}
+#settings input[type=checkbox]{accent-color:#55bd68}
+.music-toggle{margin:0;width:100%;background:#191919;color:#fff;border:1px solid #333}
+.status{color:#e5e5e5}
+.hint{color:#aaa}
+.bot-panel{max-width:none}
+.bot-difficulty button{background:#202020;color:#fff}
+.bot-difficulty button.active{background:#55bd68;color:#101010}
+@media(max-width:600px){body{padding:10px 10px 24px}.app{width:100%}.panel{padding:6px 0}.tile{min-height:100px;padding:14px 16px;border-radius:22px}.tile span{font-size:40px;flex-basis:74px}.tile span+span{font-size:20px}.top h2{font-size:18px}}
+
 </style></head><body class="loading"><div id="splash" class="splash"><div class="splash-crown">👑</div><div class="splash-title">DuoVerse</div><div class="splash-tagline">Играй вдвоём. Побеждай вместе!</div><div class="loading-track"><div id="loadingBar" class="loading-bar"></div></div><div class="loading-label">ЗАГРУЗКА...</div></div><main class="app"><div class="brand-row"><h1>🌌 DuoVerse</h1><button class="settings-button" onclick="showGame('settings')" aria-label="Settings" title="Настройки">⚙️</button></div><p class="sub">Играй вдвоём. Побеждай вместе!</p>
 <section id="home" class="panel"><h2 data-i18n="mainMenu">Главное меню</h2><div class="menu"><button class="tile" onclick="showGame('games')"><span>🎮</span><span data-i18n="gamesBtn">Игры</span></button><button class="tile" onclick="showGame('botMenu')"><span>🤖</span><span data-i18n="botsBtn">Играть с ботом</span></button><button class="tile" onclick="showGame('settings')"><span>⚙️</span><span data-i18n="settings">Настройки</span></button></div></section>
 <section id="games" class="panel hidden"><div class="top"><button class="secondary" onclick="home()">← <span data-i18n="menu">Меню</span></button><h2 data-i18n="choose">Выбери мини-игру</h2></div><div class="menu"><button class="tile" onclick="showGame('checkers')"><span>🔴🔵</span><span data-i18n="checkers">Шашки</span></button><button class="tile" onclick="showGame('ping')"><span>🏓</span><span data-i18n="ping">Пинг-понг</span></button><button class="tile" onclick="showGame('chess')"><span>♟️</span><span data-i18n="chess">Шахматы</span></button><button class="tile" onclick="showGame('ttt')"><span>❌⭕</span><span data-i18n="ttt">Крестики-нолики</span></button><button class="tile" onclick="showGame('battleship')"><span>🚢</span><span data-i18n="battleship">Морской бой</span></button><button class="tile" onclick="showGame('tetris')"><span>🧩</span><span data-i18n="tetris">Тетрис</span></button><button class="tile" onclick="showGame('hockey')"><span>🏒</span><span data-i18n="hockey">Аэрохоккей</span></button><button class="tile" onclick="showGame('connect4')"><span>🔴🟡</span><span data-i18n="connect4">Четыре в ряд</span></button><button class="tile" onclick="showGame('minigolf')"><span>⛳</span><span data-i18n="minigolf">Мини-гольф</span></button><button class="tile" onclick="showGame('dots')"><span>🔵</span><span data-i18n="dots">Точки и квадраты</span></button></div></section>
